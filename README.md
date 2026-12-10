@@ -1,3 +1,5 @@
+**macOS Sonoma fork:** [Download the Apple Silicon build for macOS 14+](https://github.com/nguyenhuy158/rustyfiles/releases/tag/v1.1.6-sonoma.1) or build it locally with `macos/build.sh`. The download buttons below point to the original project.
+
 <p align="center">
   <b>English</b> ·
   <a href="README.zh-CN.md">简体中文</a> ·

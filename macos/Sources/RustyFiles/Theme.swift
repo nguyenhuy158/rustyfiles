@@ -441,20 +441,22 @@ enum Icons {
     }
 }
 
-/// A glass lens: the Liquid Glass piece that marks a selection over a glass window (the
-/// sidebar's selected place, the active tab, the round glass behind "+"), where the Windows
-/// app draws HyperGlass lenses. It sits *under* the drawn content, so text stays on top.
-/// In light mode it switches from `.clear` to `.regular` so dark text over it never drops
-/// into dark clear-glass refraction.
 @MainActor
-final class LensView: NSGlassEffectView {
+class FrostedView: NSVisualEffectView {
+    var cornerRadius: CGFloat = 0 {
+        didSet {
+            wantsLayer = true
+            layer?.cornerRadius = cornerRadius
+            layer?.masksToBounds = true
+        }
+    }
+}
+
+@MainActor
+final class LensView: FrostedView {
     init(cornerRadius: CGFloat) {
         super.init(frame: .zero)
         self.cornerRadius = cornerRadius
-        // live lensing under the pointer and on press (macOS 27); use KVC selector check so macOS 26 SDK builds cleanly
-        if #available(macOS 27.0, *), responds(to: Selector(("setEffectIsInteractive:"))) {
-            setValue(true, forKey: "effectIsInteractive")
-        }
         applyAppearance()
     }
 
@@ -478,7 +480,7 @@ final class LensView: NSGlassEffectView {
 
     func applyAppearance() {
         let dark = effectiveAppearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
-        style = dark ? .clear : .regular
+        material = dark ? .hudWindow : .popover
     }
 
     /// Moves to `frame`, sliding there when it was already showing (the lens travels from the
