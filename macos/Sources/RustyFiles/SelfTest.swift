@@ -261,8 +261,8 @@ enum SelfTest {
             let darkLens = LensView(cornerRadius: 8)
             darkLens.appearance = NSAppearance(named: .darkAqua)
             darkLens.applyAppearance()
-            check(lightLens.style == .regular, "light lens uses frosted regular glass")
-            check(darkLens.style == .clear, "dark lens keeps clear glass")
+            check(lightLens.material == .popover, "light lens uses frosted regular glass")
+            check(darkLens.material == .hudWindow, "dark lens keeps clear glass")
             check(Palette.of(darkHost).dark, "darkAqua view resolves dark palette")
         }
 

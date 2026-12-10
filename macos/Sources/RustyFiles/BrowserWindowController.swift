@@ -427,8 +427,8 @@ final class BrowserWindowController: NSWindowController, NSWindowDelegate, NSMen
         let view: NSView?
         switch material {
         case .glass:
-            let g = NSGlassEffectView()
-            g.style = .regular
+            let g = FrostedView()
+            g.material = .underWindowBackground
             g.cornerRadius = Metrics.windowRadius
             view = g
         case .finder:

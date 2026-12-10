@@ -5,8 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 CONFIG="${1:-release}"
-# The app runs on macOS 26 and later; the Rust core's C parts (zstd, …) must be built for it too.
-export MACOSX_DEPLOYMENT_TARGET=26.0
+export MACOSX_DEPLOYMENT_TARGET=14.0
 SWIFT_SRC=macos/Sources
 
 # rf-mac is a workspace of its own (the root workspace is the Windows app's); its build goes
@@ -41,12 +40,12 @@ swift build --package-path macos -c "$CONFIG" ${SWIFT_ARCH[@]+"${SWIFT_ARCH[@]}"
 BIN="$(swift build --package-path macos -c "$CONFIG" ${SWIFT_ARCH[@]+"${SWIFT_ARCH[@]}"} --show-bin-path)"
 
 echo "==> Bundle"
-VERSION="$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)"
+VERSION="$(awk -F'"' '/^\[workspace.package\]/{p=1;next} p && /^version =/{print $2;exit}' Cargo.toml)"
 APP=macos/build/rustyfiles.app
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN/RustyFiles" "$APP/Contents/MacOS/RustyFiles"
-sed "s/__VERSION__/$VERSION/g" macos/Info.plist > "$APP/Contents/Info.plist"
+awk -v version="$VERSION" '{gsub(/__VERSION__/, version); print}' macos/Info.plist > "$APP/Contents/Info.plist"
 
 # The app icon, from the logo the Windows icon is made from (made again only when it changes).
 LOGO=crates/rf-app/assets/rustyfiles.svg
@@ -63,7 +62,7 @@ lucide() { ls -d "${CARGO_HOME:-$HOME/.cargo}"/registry/src/*/gpui-kit-assets-0.
 LUCIDE="$(lucide)"
 if [ -z "$LUCIDE" ]; then
     echo "fetching gpui-kit-assets (the icons) with cargo..."
-    cargo fetch --locked --manifest-path Cargo.toml --target "$(rustc -vV | sed -n 's/^host: //p')"
+    cargo info --registry crates-io gpui-kit-assets@0.9.0 >/dev/null
     LUCIDE="$(lucide)"
     [ -n "$LUCIDE" ] || { echo "gpui-kit-assets-0.9.0 is not in cargo's registry; run: cargo fetch" >&2; exit 1; }
 fi
