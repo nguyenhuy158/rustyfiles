@@ -1,0 +1,22 @@
+name: Verify Tahoe compatibility
+on:
+  push:
+    branches: [verify/sonoma-tahoe]
+permissions:
+  contents: read
+jobs:
+  tahoe:
+    runs-on: macos-26
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - run: |
+          sw_vers
+          xcrun --show-sdk-version
+          swift --version
+          rustup update stable
+          rustup default stable
+          cargo info --registry crates-io gpui-kit-assets@0.9.0
+          bash macos/build.sh
+          otool -l macos/build/rustyfiles.app/Contents/MacOS/RustyFiles | grep -A5 LC_BUILD_VERSION
+          RF_NOFERRY=1 RF_SELFTEST=1 macos/build/rustyfiles.app/Contents/MacOS/RustyFiles
